@@ -3,7 +3,7 @@
 import { db } from "@/db";
 import { teams, matches, users, broadcasts, userAnswers } from "@/db/schema";
 import { revalidatePath } from "next/cache";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
 
 // -- Teams --
 export async function getTeams() {
@@ -61,4 +61,31 @@ export async function saveBroadcast(matchId: number, type: string, content: stri
     matchId, type, content, timer, weight, options: options || [], correctAnswer
   }).returning();
   return broadcast.id;
+}
+
+export async function resolveBroadcast(broadcastId: number, resolvedWeights: Record<string, number>) {
+  // 1. Save the resolved weights to the broadcast record
+  await db.update(broadcasts)
+    .set({ resolvedWeights })
+    .where(eq(broadcasts.id, broadcastId));
+
+  // 2. Award points to users based on their answers
+  for (const [option, points] of Object.entries(resolvedWeights)) {
+    await db.update(userAnswers)
+      .set({ pointsAwarded: points, isCorrect: points > 0 })
+      .where(and(eq(userAnswers.broadcastId, broadcastId), eq(userAnswers.answer, option)));
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/leaderboard");
+}
+
+export async function getActiveQuizzes(matchId: number) {
+  return await db.select()
+    .from(broadcasts)
+    .where(and(
+      eq(broadcasts.matchId, matchId),
+      eq(broadcasts.type, "quiz")
+    ))
+    .orderBy(desc(broadcasts.createdAt));
 }

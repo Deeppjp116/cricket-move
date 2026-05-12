@@ -30,6 +30,7 @@ export const broadcasts = pgTable("broadcasts", {
   weight: integer("weight"), // for quizzes
   options: jsonb("options").default('[]'), // array of strings for quiz options
   correctAnswer: text("correct_answer"),
+  resolvedWeights: jsonb("resolved_weights").default('{}'), // Store points for each option
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -39,5 +40,6 @@ export const userAnswers = pgTable("user_answers", {
   broadcastId: integer("broadcast_id").references(() => broadcasts.id).notNull(),
   answer: text("answer").notNull(),
   isCorrect: boolean("is_correct"),
+  pointsAwarded: integer("points_awarded").default(0), // Points awarded after resolution
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

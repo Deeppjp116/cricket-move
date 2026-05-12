@@ -44,8 +44,8 @@ export default async function LeaderboardPage() {
                       <span className="font-semibold text-lg">{leader.nickname}</span>
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-2xl font-bold text-indigo-400">{leader.correctAnswers * 10}</span>
-                      <span className="text-xs text-zinc-500">Points ({leader.correctAnswers} correct answers)</span>
+                      <span className="text-2xl font-bold text-indigo-400">{leader.points}</span>
+                      <span className="text-xs text-zinc-500">Total Tactical Points</span>
                     </div>
                   </div>
                 ))}
